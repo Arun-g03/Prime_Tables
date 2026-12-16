@@ -35,3 +35,7 @@ The sieve is written out in one place, and the table does not care how the prime
 
 - Time the five generators on a much larger N and keep the fastest one as the default.
 - Print with `BigInt` once products pass `Number.MAX_SAFE_INTEGER` (around a few million primes).
+
+---
+
+An AI assistant helped me write this. I reviewed the code and tested it myself.
