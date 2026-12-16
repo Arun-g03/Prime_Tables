@@ -151,7 +151,7 @@ export function renderPage({
 <body>
   <main>
     <h1>Prime tables</h1>
-    <p class="lede">The labels are the first N primes. Each cell is the product of its row prime and its column prime.</p>
+    <p class="lede">N is how many primes to use. They label the first row and the first column. Every other cell is the product of its row and its column, so 2 × 5 is 10. The time is only for the generator you picked. Leave N the same and switch generators to compare them. The fastest time is bold.</p>
     <form method="get" action="/">
       <label for="n">How many primes
         <input id="n" name="n" type="number" min="1" max="${maxWebCount}" step="1" value="${escapeHtml(n)}" required>

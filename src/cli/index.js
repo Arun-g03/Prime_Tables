@@ -1,3 +1,10 @@
+/**
+ * Terminal entry.
+ * 1. Read N from the first argument, or ask for it.
+ * 2. Ask firstNPrimes for that many primes. The second argument names the generator.
+ * 3. Print how long that took, then the multiplication grid.
+ * A walkthrough is in docs/reading.md.
+ */
 import readline from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import { activeAlgorithm, resolveAlgorithm } from "../primes/algorithms.js";

@@ -11,3 +11,5 @@
 | `src/web/server.js` | Serves the page. The port is 3000 unless `PORT` is set. |
 
 The table code never generates primes itself. Swap the generator and both the terminal and the page follow.
+
+Readers should start with [how to read the code](reading.md).

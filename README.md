@@ -1,5 +1,7 @@
 # Prime Tables
 
+Live page: https://arung.co.uk/prime-tables
+
 A Node.js app that prints a multiplication table of the first N primes. The labels are the primes. Every other cell is the product of its row and its column. Columns are right-aligned.
 
 ```
@@ -22,7 +24,8 @@ npm run web
 
 `npm run web` serves http://localhost:3000. The page draws at most 100 primes. Larger tables stay on the terminal.
 
-More detail is in [the project layout](docs/structure.md), [the prime generators](docs/algorithms.md), and [the input and output rules](docs/output.md).
+Start with [how to read it](docs/reading.md). 
+The other notes are [the project layout](docs/structure.md), [the prime generators](docs/algorithms.md), and [the input and output rules](docs/output.md).
 
 ## What I'm pleased with
 

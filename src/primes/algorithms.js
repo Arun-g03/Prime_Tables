@@ -19,8 +19,10 @@ export function nthPrimeUpperBound(count) {
 
 /**
  * Sieve of Eratosthenes. Returns every prime less than or equal to `limit`.
- * Multiples of each prime are marked composite, starting at p*p because
- * smaller multiples were already marked by a smaller prime.
+ *
+ * An unmarked number is prime. Its multiples are then marked, starting at p*p,
+ * because smaller multiples were already marked by a smaller prime.
+ * Up to 10: 2 marks 4, 6, 8, 10 and 3 marks 9, leaving 2, 3, 5, 7.
  */
 export function primesUpTo(limit) {
   if (limit < 2) return [];

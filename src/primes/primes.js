@@ -1,8 +1,8 @@
 import { activeAlgorithm, resolveAlgorithm } from "./algorithms.js";
 
 /**
- * First `count` primes from the active algorithm.
- * `algorithm` may be a name from `algorithmTypes`, or a function `(count) => number[]`.
+ * The only prime function the terminal and the page call.
+ * `algorithm` is a name from `algorithmTypes`, such as "sieve", or a function `(count) => number[]`.
  */
 export function firstNPrimes(count, algorithm = activeAlgorithm) {
   if (!Number.isInteger(count) || count < 1) {
