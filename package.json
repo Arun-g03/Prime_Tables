@@ -1,0 +1,15 @@
+{
+  "name": "prime-tables",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Print a multiplication table of the first N prime numbers.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/cli/index.js",
+    "web": "node src/web/server.js",
+    "test": "node --test"
+  }
+}
