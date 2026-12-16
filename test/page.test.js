@@ -26,6 +26,16 @@ describe("web page", () => {
     assert.match(html, /<td>25<\/td>/);
   });
 
+  test("treats a leading zero as the same N", () => {
+    const padded = query("n=0100&algorithm=linear");
+    const plain = query("n=100&algorithm=linear");
+
+    assert.equal(padded.status, 200);
+    assert.equal(padded.html.includes("whole number"), false);
+    assert.match(padded.html, /value="100"/);
+    assert.equal(padded.html.includes("<td>"), plain.html.includes("<td>"));
+  });
+
   test("reports a bad count and does not draw a table", () => {
     const { status, html } = query("n=0");
 
