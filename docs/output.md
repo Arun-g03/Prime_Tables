@@ -6,7 +6,7 @@ The grid has N+1 rows and N+1 columns. The corner cell is blank. The first row a
 
 Both outputs also print how long the selected generator took. Only that generator runs. On the page, times for the same N stay listed while you switch algorithms. Reloading the page, or changing N, clears that list. Nothing is saved.
 
-The terminal prints that grid with right-aligned columns. Pass N as the first argument, and optionally a generator name as the second:
+The terminal prints that grid with right-aligned columns, one row at a time, so a large N is not joined into one string. N can be at most 1000000. Pass N as the first argument, and optionally a generator name as the second:
 
 ```bash
 node src/cli/index.js 10 linear

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { formatMultiplicationTable, multiplicationTable } from "../src/table/table.js";
+import { formatMultiplicationTable, multiplicationTable, writeMultiplicationTable } from "../src/table/table.js";
 
 const firstThreePrimes = [2, 3, 5];
 
@@ -29,5 +29,13 @@ describe("formatMultiplicationTable", () => {
 
   test("renders a single prime", () => {
     assert.equal(formatMultiplicationTable([2]), "|   | 2 |\n| 2 | 4 |");
+  });
+
+  test("writes each row separately", () => {
+    const lines = [];
+    writeMultiplicationTable(firstThreePrimes, (line) => lines.push(line));
+
+    assert.equal(lines.length, 4);
+    assert.equal(lines.join("\n"), formatMultiplicationTable(firstThreePrimes));
   });
 });

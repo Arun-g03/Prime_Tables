@@ -1,4 +1,4 @@
-import { algorithmTypes } from "../primes/algorithms.js";
+import { activeAlgorithm, algorithmTypes } from "../primes/algorithms.js";
 import { parseCount } from "../input/input.js";
 import { firstNPrimes } from "../primes/primes.js";
 import { multiplicationTable } from "../table/table.js";
@@ -42,7 +42,7 @@ function renderTable(primes) {
  */
 export function renderPage({
   n = "3",
-  algorithm = "sieve",
+  algorithm = activeAlgorithm,
   error = "",
   primes = null,
   elapsedMs = null,
@@ -242,7 +242,7 @@ export function renderPage({
 export function pageForQuery(searchParams) {
   const hasCount = searchParams.has("n");
   const rawCount = hasCount ? searchParams.get("n") : "3";
-  const algorithm = searchParams.get("algorithm") ?? "sieve";
+  const algorithm = searchParams.get("algorithm") ?? activeAlgorithm;
 
   try {
     const count = parseCount(rawCount ?? "");

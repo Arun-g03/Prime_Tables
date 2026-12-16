@@ -4,7 +4,7 @@ import { pageForQuery } from "./page.js";
 
 const port = Number(process.env.PORT) || 3000;
 
-const server = http.createServer((request, response) => {
+export function handleRequest(request, response) {
   const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
 
   if (url.pathname !== "/") {
@@ -16,7 +16,9 @@ const server = http.createServer((request, response) => {
   const { status, html } = pageForQuery(url.searchParams);
   response.writeHead(status, { "content-type": "text/html; charset=utf-8" });
   response.end(html);
-});
+}
+
+const server = http.createServer(handleRequest);
 
 const entry = process.argv[1] ? pathToFileURL(process.argv[1]).href : "";
 if (import.meta.url === entry) {

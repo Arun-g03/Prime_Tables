@@ -6,21 +6,22 @@
  * A walkthrough is in docs/reading.md.
  */
 import readline from "node:readline/promises";
+import { pathToFileURL } from "node:url";
 import { stdin, stdout } from "node:process";
 import { activeAlgorithm, resolveAlgorithm } from "../primes/algorithms.js";
 import { parseCount } from "../input/input.js";
 import { firstNPrimes } from "../primes/primes.js";
-import { formatMultiplicationTable } from "../table/table.js";
+import { writeMultiplicationTable } from "../table/table.js";
 
 /**
  * N is how many primes to use. It comes from the first CLI argument
  * (`node src/cli/index.js 3`) or, if that is missing, from a prompt.
  */
-async function readCount() {
-  const argument = process.argv[2];
+async function readCount(argv, input, output) {
+  const argument = argv[2];
   if (argument !== undefined) return parseCount(argument);
 
-  const prompt = readline.createInterface({ input: stdin, output: stdout });
+  const prompt = readline.createInterface({ input, output });
   try {
     const answer = await prompt.question("Enter N (a whole number >= 1): ");
     return parseCount(answer);
@@ -30,20 +31,28 @@ async function readCount() {
   }
 }
 
-try {
-  const count = await readCount();
-  // Optional second argument: a name from algorithmTypes, such as "linear".
-  // Omitted means activeAlgorithm in algorithms.js.
-  const algorithmName = process.argv[3] ?? activeAlgorithm;
-  const algorithm = resolveAlgorithm(algorithmName);
-  const started = performance.now();
-  const primes = firstNPrimes(count, algorithm);
-  const elapsedMs = performance.now() - started;
-  stdout.write(`${algorithmName} took ${elapsedMs.toFixed(3)} ms\n`);
-  stdout.write(`${formatMultiplicationTable(primes)}\n`);
-} catch (error) {
-  // Bad N or an unknown algorithm name. Print the reason and exit with a failure code.
-  const message = error instanceof Error ? error.message : String(error);
-  console.error(message);
-  process.exitCode = 1;
+/** Run the terminal app. Returns 0 on success and 1 when N or the algorithm name is bad. */
+export async function runCli(argv = process.argv, output = stdout, reportError = console.error) {
+  try {
+    const count = await readCount(argv, stdin, output);
+    // Optional second argument: a name from algorithmTypes, such as "linear".
+    // Omitted means activeAlgorithm in algorithms.js.
+    const algorithmName = argv[3] ?? activeAlgorithm;
+    const algorithm = resolveAlgorithm(algorithmName);
+    const started = performance.now();
+    const primes = firstNPrimes(count, algorithm);
+    const elapsedMs = performance.now() - started;
+    output.write(`${algorithmName} took ${elapsedMs.toFixed(3)} ms\n`);
+    writeMultiplicationTable(primes, (line) => output.write(`${line}\n`));
+    return 0;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    reportError(message);
+    return 1;
+  }
+}
+
+const entry = process.argv[1] ? pathToFileURL(process.argv[1]).href : "";
+if (import.meta.url === entry) {
+  process.exitCode = await runCli();
 }

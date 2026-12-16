@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { nthPrimeUpperBound, primesUpTo } from "../src/primes/algorithms.js";
-import { firstNPrimes } from "../src/primes/primes.js";
+import { firstNPrimes, maxPrimeCount } from "../src/primes/primes.js";
 
 const algorithmNames = ["sieve", "linear", "segmented", "trial", "wheel"];
 
@@ -29,7 +29,12 @@ describe("firstNPrimes", () => {
   });
 
   test("rejects a count below 1", () => {
-    assert.throws(() => firstNPrimes(0), /greater than or equal to 1/);
+    assert.throws(() => firstNPrimes(0), /whole number from 1/);
+  });
+
+  test("rejects an N too large to sieve", () => {
+    assert.throws(() => firstNPrimes(Number("99999999999999999999")), RangeError);
+    assert.throws(() => firstNPrimes(maxPrimeCount + 1), /at most|from 1 to/);
   });
 
   test("uses a replacement algorithm when one is passed in", () => {
