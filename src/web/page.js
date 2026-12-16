@@ -6,6 +6,10 @@ import { multiplicationTable } from "../table/table.js";
 /** A 100 by 100 grid is still usable in a browser. Larger N stays on the terminal. */
 export const maxWebCount = 100;
 
+function formatMilliseconds(ms) {
+  return `${ms.toFixed(3)} ms`;
+}
+
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -36,7 +40,13 @@ function renderTable(primes) {
  * The page shell. `primes` is null when there is nothing to draw yet.
  * Row and column labels are the primes. Every other cell is their product.
  */
-export function renderPage({ n = "3", algorithm = "sieve", error = "", primes = null } = {}) {
+export function renderPage({
+  n = "3",
+  algorithm = "sieve",
+  error = "",
+  primes = null,
+  elapsedMs = null,
+} = {}) {
   const options = Object.keys(algorithmTypes)
     .map((name) => {
       const selected = name === algorithm ? " selected" : "";
@@ -45,9 +55,13 @@ export function renderPage({ n = "3", algorithm = "sieve", error = "", primes = 
     .join("");
 
   const alert = error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : "";
+  const timingLine =
+    typeof elapsedMs === "number"
+      ? `<p class="timing" data-count="${escapeHtml(n)}" data-algorithm="${escapeHtml(algorithm)}" data-ms="${elapsedMs.toFixed(3)}">${escapeHtml(algorithm)} took ${formatMilliseconds(elapsedMs)}.</p>`
+      : "";
   const table = primes
-    ? `<p class="summary">Products of the first ${primes.length} primes, using ${escapeHtml(algorithm)}.</p>${renderTable(primes)}`
-    : "";
+    ? `<div id="results"><p class="summary">Products of the first ${primes.length} primes, using ${escapeHtml(algorithm)}.</p>${timingLine}<ul id="times" class="times"></ul>${renderTable(primes)}</div>`
+    : `<div id="results"><ul id="times" class="times"></ul></div>`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -58,8 +72,8 @@ export function renderPage({ n = "3", algorithm = "sieve", error = "", primes = 
   <style>
     :root {
       color-scheme: light;
-      --bg: #f4f1ea;
-      --paper: #fffdf8;
+      --bg: #fff;
+      --paper: #fff;
       --ink: #1f2933;
       --muted: #52606d;
       --line: #d9d0c1;
@@ -108,7 +122,11 @@ export function renderPage({ n = "3", algorithm = "sieve", error = "", primes = 
       cursor: pointer;
     }
     .error { color: var(--error); font-weight: 600; }
-    .summary { margin: 0 0 0.5rem; }
+    .summary { margin: 0 0 0.25rem; }
+    .timing { margin: 0 0 0.5rem; }
+    .times { list-style: none; padding: 0; margin: 0 0 0.75rem; color: var(--muted); }
+    .times li { display: inline; margin-right: 1rem; }
+    .times .quickest { color: var(--ink); font-weight: 600; }
     .grid {
       width: max-content;
       max-width: 100%;
@@ -145,6 +163,75 @@ export function renderPage({ n = "3", algorithm = "sieve", error = "", primes = 
     </form>
     ${alert}
     ${table}
+    <script>
+      const form = document.querySelector("form");
+      const runs = [];
+
+      function readingFrom(root) {
+        const line = root.querySelector(".timing");
+        if (!line) return null;
+        return {
+          count: line.dataset.count,
+          name: line.dataset.algorithm,
+          ms: line.dataset.ms,
+        };
+      }
+
+      function showRuns() {
+        const times = document.querySelector("#times");
+        if (!times) return;
+        times.replaceChildren();
+        if (runs.length < 2) return;
+        const ordered = runs.slice().sort((a, b) => Number(a.ms) - Number(b.ms));
+        const quickest = Number(ordered[0].ms);
+        for (const run of ordered) {
+          const item = document.createElement("li");
+          if (Number(run.ms) === quickest) item.className = "quickest";
+          item.textContent = run.name + ": " + run.ms + " ms";
+          times.append(item);
+        }
+      }
+
+      function note(root) {
+        const reading = readingFrom(root);
+        if (!reading) {
+          runs.length = 0;
+          showRuns();
+          return;
+        }
+        if (runs.length > 0 && runs[0].count !== reading.count) runs.length = 0;
+        const existing = runs.findIndex((run) => run.name === reading.name);
+        if (existing >= 0) runs[existing] = reading;
+        else runs.push(reading);
+        showRuns();
+      }
+
+      note(document);
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const params = new URLSearchParams(new FormData(form));
+        try {
+          const response = await fetch("/?" + params.toString());
+          const html = await response.text();
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          const nextResults = doc.querySelector("#results");
+          const nextError = doc.querySelector(".error");
+          const currentResults = document.querySelector("#results");
+          const currentError = document.querySelector(".error");
+          if (currentError) currentError.remove();
+          if (nextError) currentResults.before(nextError);
+          if (nextResults) currentResults.replaceWith(nextResults);
+          const nextHint = doc.querySelector(".hint");
+          const hint = document.querySelector(".hint");
+          if (nextHint && hint) hint.replaceWith(nextHint);
+          history.replaceState(null, "", "/?" + params.toString());
+          note(document);
+        } catch {
+          form.submit();
+        }
+      });
+    </script>
     <p class="hint">The same table still prints in the terminal: <code>node src/cli/index.js ${escapeHtml(n)}</code></p>
   </main>
 </body>
@@ -169,12 +256,17 @@ export function pageForQuery(searchParams) {
       );
     }
 
+    const started = performance.now();
+    const primes = firstNPrimes(count, algorithm);
+    const elapsedMs = performance.now() - started;
+
     return {
       status: 200,
       html: renderPage({
         n: String(count),
         algorithm,
-        primes: firstNPrimes(count, algorithm),
+        primes,
+        elapsedMs,
       }),
     };
   } catch (error) {

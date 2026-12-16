@@ -1,6 +1,6 @@
 import readline from "node:readline/promises";
 import { stdin, stdout } from "node:process";
-import { resolveAlgorithm } from "../primes/algorithms.js";
+import { activeAlgorithm, resolveAlgorithm } from "../primes/algorithms.js";
 import { parseCount } from "../input/input.js";
 import { firstNPrimes } from "../primes/primes.js";
 import { formatMultiplicationTable } from "../table/table.js";
@@ -27,8 +27,12 @@ try {
   const count = await readCount();
   // Optional second argument: a name from algorithmTypes, such as "linear".
   // Omitted means activeAlgorithm in algorithms.js.
-  const algorithm = resolveAlgorithm(process.argv[3]);
+  const algorithmName = process.argv[3] ?? activeAlgorithm;
+  const algorithm = resolveAlgorithm(algorithmName);
+  const started = performance.now();
   const primes = firstNPrimes(count, algorithm);
+  const elapsedMs = performance.now() - started;
+  stdout.write(`${algorithmName} took ${elapsedMs.toFixed(3)} ms\n`);
   stdout.write(`${formatMultiplicationTable(primes)}\n`);
 } catch (error) {
   // Bad N or an unknown algorithm name. Print the reason and exit with a failure code.

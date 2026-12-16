@@ -42,10 +42,25 @@ describe("web page", () => {
     assert.match(html, /node src\/cli\/index\.js 101/);
   });
 
+  test("shows the time for the algorithm that just ran", () => {
+    const { html } = query("n=10&algorithm=sieve");
+
+    assert.match(html, /sieve took \d+\.\d{3} ms/);
+    assert.equal(html.includes("<li>"), false);
+  });
+
+  test("does not store earlier times in the page", () => {
+    const { html } = query("n=10&algorithm=wheel&timings=10|sieve:1.000");
+
+    assert.match(html, /wheel took \d+\.\d{3} ms/);
+    assert.equal(html.includes('name="timings"'), false);
+    assert.equal(html.includes("sieve:"), false);
+  });
+
   test("escapes input that is not a number", () => {
     const { html } = query("n=<script>");
 
-    assert.equal(html.includes("<script>"), false);
-    assert.match(html, /&lt;script&gt;/);
+    assert.equal(html.includes('value="<script>"'), false);
+    assert.match(html, /value="&lt;script&gt;"/);
   });
 });

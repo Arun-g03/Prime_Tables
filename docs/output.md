@@ -4,6 +4,8 @@ N is how many primes to show. It must be a whole number of at least 1. Zero, neg
 
 The grid has N+1 rows and N+1 columns. The corner cell is blank. The first row and the first column are the primes. Every other cell is the product of its row prime and its column prime.
 
+Both outputs also print how long the selected generator took. Only that generator runs. On the page, times for the same N stay listed while you switch algorithms. Reloading the page, or changing N, clears that list. Nothing is saved.
+
 The terminal prints that grid with right-aligned columns. Pass N as the first argument, and optionally a generator name as the second:
 
 ```bash
